@@ -1057,7 +1057,10 @@ const Scene=(()=>{
  }
  function ghosts(G,X,Y,size,t){
    let near=0;
-   const stamp=performance.now();
+   const stamp=performance.now(),tags=[];
+   const sc=size*.74,fs=clamp(sc*.19,11,15);
+   ctx.save();
+   ctx.font='bold '+fs+'px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    for(const p of G.ghosts||[]){
      const [i,,s,x,y,vx,up,tm]=p.m;
      const air=s===2||s===3;
@@ -1065,26 +1068,34 @@ const Scene=(()=>{
      const next=air?Math.min(lag,.21):0;
      let xx=X(x+next*vx),yy=Y(y+next*(2390*(tm/1000+next/2)-up));
      // Players on the same island are offset so both silhouettes are visible.
-     if(!air&&i===G.n&&Math.abs(xx-X(G.x))<size*.85){
-       xx=X(G.from.x)+[-.54,.6,-1][near++]*size;
+     const grouped=!air&&i===G.n&&Math.abs(xx-X(G.from.x))<size*.85;
+     if(grouped){
+       xx=X(G.from.x)+[-.56,.65,-1.13][near++]*size;
+       xx=Math.max(sc*.43,xx);
        yy=Y(G.from.y);
      }
-     if(xx<-size||xx>W+size||yy>H+size)continue;
-     ctx.save();
+     if(xx<-.35*size||xx>W+.35*size||yy>H+size)continue;
      ctx.globalAlpha=.69;
-     const sc=size*.74;
      critter(xx,yy,sc,p.skin,t,air?3:s===1?2:null,air?0:.7);
-     ctx.globalAlpha=.98;
-     const fs=clamp(sc*.19,11,15),cl=G.swatches[p.slot];
-     ctx.font='bold '+fs+'px Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
      const name=p.name.slice(0,9),w=Math.ceil(ctx.measureText(name).width)+12;
      xx=clamp(xx,w/2+2,W-w/2-2);
-     const ty=yy-sc*.87-fs*.8;
+     let ty=yy-(grouped?size*(G.state==='charge'?1.12:.88):sc*.87)-fs;
+     // Occupy a higher row if two labels would overlap on a crowded island.
+     const gap=Math.ceil(fs*1.72+4);
+     for(let j=0;j<tags.length;j++){
+       const hit=tags.find(b=>Math.abs(b.xx-xx)<(b.w+w)/2+4&&Math.abs(b.ty-ty)<gap-.01);
+       if(!hit)break;
+       ty=hit.ty-gap;
+     }
+     tags.push({name,w,xx,ty,cl:G.swatches[p.slot]});
+   }
+   ctx.globalAlpha=.98;
+   for(const {name,w,xx,ty,cl} of tags){
      pix(ctx,'#102347ee',xx-w/2,ty-fs*.81,w,fs*1.62);
      pix(ctx,cl,xx-w/2,ty+fs*.77,w,2);
      ctx.fillStyle=cl;ctx.fillText(name,xx,ty);
-     ctx.restore();
    }
+   ctx.restore();
  }
  function finishFlag(x,y,unit,t){
    // A chequered banner stays anchored to the moving finish island.
@@ -1378,7 +1389,7 @@ const FoxLobby=(()=>{
      return;
    }
    if(d.id!==this.room.owner)return;
-   if(d.k==='closed'){this.fail('ended');return}
+   if(d.k==='closed'){this.fail('closed');return}
    if(d.k==='deny'&&d.to===this.me){this.fail(d.why==='running'?'running':'full');return}
    if(d.k==='pong'&&d.to===this.me&&int(d.ping,1,1e12)){
      const delay=tm-d.ping+1;
@@ -1924,7 +1935,7 @@ Object.assign(words.ru,{
  readyOther:'Ты в комнате. Жди старта от ведущего.',raceGo:'Старт',backTrack:'Снова в игре!',leave:'Выйти',endRoom:'Закрыть комнату',
  quit:'Выйти из гонки?',leaveInfo:'Время продолжает идти.',hostInfo:'Если выйдешь, комната закроется для всех.',quitLobby:'Закрыть комнату для всех?',
  matchOver:'Финиш!',draw:'Ничья!',raceWin:'Победа!',againOnline:'Реванш',lostRoom:'Нет связи',
- ended:'Комната закрыта или ведущий потерял связь. Создай новую гонку или попроси свежую ссылку.',running:'Гонка уже началась. Зайди после финиша.',
+ closed:'Ведущий закрыл комнату. Можешь создать свою и пригласить друзей.',ended:'Комната закрыта или ведущий потерял связь. Создай новую гонку или попроси свежую ссылку.',running:'Гонка уже началась. Зайди после финиша.',
  fullRoom:'В комнате уже четыре игрока.',unsupported:'Защищённая связь недоступна. Открой игру в современном браузере по HTTPS.',
  errorNet:'Соединение не установлено. Проверь интернет и попробуй снова.',waitAgain:'Ведущий может запустить реванш в этой комнате.',rankInfo:'Острова · Точные прыжки',
  stopped:'Вышел',later:'Вернуться',copyManual:'Выдели и скопируй ссылку',raceAim:'Зажми и отпусти для прыжка',confirming:'Проверяем финиш…'
@@ -1938,7 +1949,7 @@ Object.assign(words.en,{
  readyOther:'You’re in. Waiting for the host to start.',raceGo:'Go',backTrack:'Back in!',leave:'Leave',endRoom:'Close room',
  quit:'Leave race?',leaveInfo:'The clock keeps running.',hostInfo:'Leaving will close the room for all players.',quitLobby:'Close the room for everyone?',
  matchOver:'Finish!',draw:'Tie!',raceWin:'You won!',againOnline:'Rematch',lostRoom:'Disconnected',
- ended:'The room closed or the host disconnected. Create a new one or ask for a new link.',running:'This race has started. Return after the finish.',
+ closed:'The host closed the room. You can start your own and invite your friends.',ended:'The room closed or the host disconnected. Create a new one or ask for a new link.',running:'This race has started. Return after the finish.',
  fullRoom:'All four seats are taken.',unsupported:'A secure connection is unavailable. Open the game over HTTPS in a recent browser.',
  errorNet:'Could not connect. Check your network and try again.',waitAgain:'The host can launch a rematch here.',rankInfo:'Islands · Perfect jumps',
  stopped:'Left',later:'Go back',copyManual:'Select and copy the link',raceAim:'Hold, then release to jump',confirming:'Checking finish…'
@@ -2076,8 +2087,8 @@ function raceResults(){
 function syncRace(kind,room,why){
  if(room!==race)return;
  if(kind==='error'){
-   const txt={full:'fullRoom',running:'running',ended:'ended',unsupported:'unsupported'}[why]||'errorNet';
-   exitRace();show('lost',t(why==='full'||why==='running'?'room':'lostRoom'),'<p>'+t(txt)+'</p>'+action('online',t('online'),'team','primary')+action('ok',t('menu'),'home'));return;
+   const txt={full:'fullRoom',running:'running',closed:'closed',ended:'ended',unsupported:'unsupported'}[why]||'errorNet';
+   exitRace();show('lost',t(['full','running','closed'].includes(why)?'room':'lostRoom'),'<p>'+t(txt)+'</p>'+action('online',t('online'),'team','primary')+action('ok',t('menu'),'home'));return;
  }
  if(kind==='start'){
    countTick=-1;start('race',room.seed,FoxLobby.LEN);run.skin=room.skin;

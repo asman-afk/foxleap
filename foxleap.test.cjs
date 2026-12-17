@@ -177,7 +177,7 @@ test('Four players share one seed, no fifth seat, new rounds reuse the invite',a
  for(let p of [h,...others]){assert.equal(p.winner,guest.me);assert.equal(p.phase,'done');assert.ok(p.log.includes('finish'))}
  h.launch();await flush();
  for(let p of [h,...others]){assert.notEqual(p.round,round);assert.equal(p.phase,'race');assert.equal(p.winner,'');assert.equal(p.own.m[0],0)}
- h.close();await flush();for(let p of others)assert.ok(p.log.includes('ended'));
+ h.close();await flush();for(let p of others)assert.ok(p.log.includes('closed'));
 });
 test('Clock expiry, ties, accurate jumps and a new player after a finish',async t=>{
  const join=hub(t),h=join(),g=join(h.room);await flush();
