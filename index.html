@@ -382,6 +382,29 @@ progress::-moz-progress-bar{background:var(--stripe)}
 
 }
 
+#panel[data-tab=skins]{width:min(96vw,530px)}
+#panel[data-tab=skins] #contents{gap:9px}
+.skinTools{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.15fr);gap:7px}
+#contents .skinTools input,#contents .skinTools select{font:600 14px Arial,sans-serif;min-width:0;width:100%;border:2px solid #80bce8;border-radius:3px;background:#13284c;color:#e8f6ff;padding:8px;min-height:38px;box-shadow:none;text-shadow:none}
+#contents .skinTools input::placeholder{color:#c2d0e7;font-size:12px}
+#contents .skinOwned{display:flex;align-items:center;gap:7px;font-size:13px}
+#contents .skinOwned input{width:19px;height:19px;margin:0;accent-color:#73c5ed}
+.skinCard{min-width:0;overflow:hidden}
+.skinCard .skinName{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px Arial,sans-serif;padding-inline:4px;color:#fff0b4;text-align:center}
+#contents .skinCard>canvas{height:clamp(38px,8vh,65px);max-width:100%;width:auto;image-rendering:pixelated}
+.skinPages{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;text-align:center;font:700 13px Arial,sans-serif}
+#contents .skinPages .secondary{height:34px;font-size:22px}
+.skinEmpty{text-align:center;padding:8px}
+#skinDetail{display:grid;gap:5px;min-width:0}
+#skinDetail .chosenRow{gap:10px;font:700 14px/1.25 Arial,sans-serif}
+#skinDetail .chosenRow small{color:#c5e6fb;text-align:right;font:600 11px Arial,sans-serif}
+@media(max-height:450px) and (orientation:landscape){
+ #panel[data-tab=skins]{width:min(96vw,660px)}
+ #panel[data-tab=skins] #contents{gap:4px}
+ #contents .skinCard>canvas{height:34px}
+ #contents .skinTools input,#contents .skinTools select{min-height:29px;padding:4px}
+}
+
 </style>
 </head>
 <body>
@@ -469,8 +492,130 @@ const Collection=(()=>{
   ['Маг','Mage',145,'8c72df 503595 301963 c9a1ff 3dcafa 1569c1'],
   ['Феникс','Phoenix',180,'ff702c dc2c38 a8144d ffdd52 ffe332 ff8000']
  ];
+ // Wardrobe expansion: 30 hand-drawn pixel crests, each paired with ten biome
+ // palettes and tailoring patterns. Append only: existing saves store numeric IDs.
+ const atlas=[
+  [['Долина ветров','Wind Valley'],[
+   ['Облачный гонец','Cloud Courier','...ee... .eeeeee. ebbhbbbe .ebbbbe. ..eeee..'],
+   ['Полевой шмель','Meadow Bee','.e...e. .be.eb. ..eee.. .ehhhe. ebebebe .eeeee.'],
+   ['Маковый дозор','Poppy Watch','..ee... .ebbee. ebbhbbe ebbbbbe .eeehee ..ehe..'],
+   ['Лис в соломенной шляпе','Straw Hat','...ee... ..ehhe.. ..ebbe.. .eeBbee. ehhhhhhe .eeeeee.'],
+   ['Колокольчик','Bluebell','...h... ...eh.. ..ebee. .ebbbbe .ebhbbe eeeeeee ..h.h..'],
+   ['Ветряной змей','Wind Kite','....e.... ...ebe... ..ebhbe.. .ebhBhbe. ..ebhbe.. ...ebe... ....e..h. ....eeh..']
+  ],[
+   ['Заря','Dawn','e39459 b46053 723b60 f7c988 eaa86d'],['Василёк','Cornflower','6e9bcf 4b6aa8 42446f a8c9f3 e5cf90'],
+   ['Мёд','Honey','d8a651 b77a3b 71484e f9d77e f1b367'],['Папоротник','Fern','708e65 496f68 2f525c b3ce86 e7c997'],
+   ['Дымка','Mist','98b7be 7698a8 4f637e d8e9db f6b6a7'],['Глина','Clay','bf7763 a25059 673750 edac90 f7c899'],
+   ['Клевер','Clover','7ea780 518c77 2b6062 b6d89c ecd28a'],['Лаванда','Lavender','a18fce 716caf 514b85 d9bde4 f4d5a2'],
+   ['Голубика','Bilberry','7c8bc4 59568a 403958 b9abe7 a4ded3'],['Овсянка','Oat','e6cf9d b99682 765b65 fff0c6 9bc1c8']
+  ]],
+  [['Цветущие склоны','Blossom Slopes'],[
+   ['Венок сакуры','Sakura Crown','eb..ebe..be bebe.h.ebeb .heebhbeeh. ..ebbee..b. ...eee.....'],
+   ['Лунная нить','Moon Thread','..eeh... .ebh.... ebh..... ebbh..e. .ebbbbe. ..eeeee. ...h....'],
+   ['Чайный мастер','Tea Keeper','....eh.. ..he.... ....eh.. .eeeeee. ehbbbbbe ebbbbbbe .eeeeee. ...h....'],
+   ['Тихая бабочка','Quiet Butterfly','ebe...ebe eBbe.ebBe .ebeeebe. ..ebhbe.. .ebeeebe. ebe...ebe'],
+   ['Фонарщик','Lantern Keeper','....h.... ...eee... ..ehhhe.. .eBBhbBe. .eBbhBBe. .eBBhbBe. ..eeehe.. ....e....'],
+   ['Бумажный журавль','Paper Crane','......eh.. .....ehe.. e...ehe... ehe.hhe... .eehhhe... ..ehhhe... ...ee..he.']
+  ],[
+   ['Умэ','Ume','df8ca1 b06486 78445f ffc8c9 f7d38f'],['Фарфор','Porcelain','a6c9d3 779bab 4c678a ecf7ec eea8ab'],
+   ['Персик','Peach','e79e84 bc7476 8b5272 ffd1a0 f3b2bc'],['Матча','Matcha','91a96b 6a885f 475b58 dce8a4 f5ce9c'],
+   ['Азалия','Azalea','c17abb 995c9c 654077 f4accc c4e6cd'],['Слива','Plum','8c659f 644e86 463556 d4a4cb f5c3a0'],
+   ['Нефритовая тушь','Jade Ink','5f9a86 447075 344c5b aed3a1 eac4a1'],['Вечерний рис','Rice Cloud','e2c4ac b99ba8 766582 ffebca b0c9ee'],
+   ['Коралл','Coral','d78588 ab5d71 714559 f5b6a3 f7dc92'],['Синяя тушь','Indigo Ink','697aa9 505e8b 353956 acc1e2 f1beb7']
+  ]],
+  [['Нефритовые чащи','Jade Canopy'],[
+   ['Капля лианы','Vine Dew','.....e... ....ehe.. ...ehbe.. ..ehBBbe. ..ebhbbe. ...eeee.. ....h....'],
+   ['Лягушачий берет','Pond Beret','.ee....ee. ehe...ehe. eBbeeeBbe. ebhbbbbhbe .ebbBBbbe. ..eeeeee..'],
+   ['Орхидейный хор','Orchid Choir','ehe.ehe ehe.ehe .eehee. .ebhbe. .ebhbe. ..eee.. ...h...'],
+   ['Светлячий дозор','Firefly Watch','..e.....e.. .ehe...ehe. ..e.eee.e.. ...ebhbe... ..ebhBbbe.. ..eeeeeee..'],
+   ['Хамелеоновый лист','Chameleon Leaf','....eeeee... ..eebbhhee.. .ebbhhhbbee. ebhhbbeeee.. .eeeeeee.... ..e.........'],
+   ['Маска дождя','Rain Mask','ehh.....hhe .ehe...ehe. ..ebeeebe.. ..ehbhBhe.. ..ehBhBhe.. ...eeeee...']
+  ],[
+   ['Малахит','Malachite','54a784 378271 2c5658 97dba5 ecd489'],['Ливень','Downpour','6b90ab 476783 354158 b0d2dd b6edc9'],
+   ['Гуайява','Guava','d48392 ad596c 744256 fbbdc0 b6d98e'],['Бамбук','Bamboo','91a76b 6f875c 4d624e d4d994 f2bc92'],
+   ['Лагуна','Lagoon','57a7a8 43818e 34566e 9dded4 eac188'],['Терракота','Terracotta','c5916b a36853 704955 f0c086 b8d4a4'],
+   ['Горный мох','Highland Moss','678c62 4d7058 354b54 b3c583 efc78a'],['Перо зимородка','Kingfisher','579bc6 3975a0 324663 99d9e8 f3a580'],
+   ['Ночная орхидея','Night Orchid','8e77ad 695b99 493e6c c7a7de acdbb6'],['Лимончелло','Citron','c0b568 938d55 5b634e e9dd93 f0bd8c']
+  ]],
+  [['Янтарный лес','Amber Woods'],[
+   ['Кленовая печать','Maple Seal','...e.e... ...ebee.. eheebehe. .ebehbe.. ..ebhbe.. ...eee... ....h....'],
+   ['Жёлудевый рыцарь','Acorn Knight','...eh... ..eeee.. .eBBhbe. eBbhBBbe eeeeeeee .ebhhbe. ..ebbe.. ...ee...'],
+   ['Совёнок','Little Owl','ehe...ehe eheeeeehe ebhe.ehbe eBhbbhBbe .eeeeeee. ...h.h...'],
+   ['Лесной грибник','Forager','...eeee... ..ehbbhe.. .ebhebhbe. eBBbbhBBbe eeeeeeeeee ....hH....'],
+   ['Шишковый плащ','Pinecone Mantle','...ee... ..ehbe.. .ehBbbe. ebhbhBbe eBbbhBbe .ebbBbe. ..eeee..'],
+   ['Искры костра','Campfire Sparks','....ee... ...ehe.h. ...ehbe.. .e.ebbe.. ebhehBbe. ehbhhhbe. .eeeeee..']
+  ],[
+   ['Клён','Maple','d17c55 b45b48 733a46 f6b574 f5d290'],['Каштан','Chestnut','ad7353 88563f 563d4c deaa7c ecca93'],
+   ['Брусника','Lingonberry','cb6e78 9d4e62 653649 eea4a2 ecd28d'],['Золото','Goldleaf','d6a355 b07b42 725447 f6d083 f3e3ad'],
+   ['Чернослив','Damson','98728e 745572 493952 cca5bb f4c094'],['Старая медь','Old Copper','b18f64 8a6953 584b50 e2bd88 95c9ad'],
+   ['Ольха','Alder','a69073 796b5f 53494c dbbc8f ecc598'],['Морошка','Cloudberry','de965b b86e4e 88514b f6c482 f3d7a0'],
+   ['Ива','Willow','8a9a6c 617657 454e48 bcc48b e9b588'],['Сосновый дым','Pine Smoke','889497 666c81 42495e b9c7bd e9a989']
+  ]],
+  [['Лунный фьорд','Moonlit Fjord'],[
+   ['Снежный компас','Snow Compass','....h.... .h..h..h. ..hebeh.. hhheBehhh ..hebeh.. .h..h..h. ....h....'],
+   ['Северный фонарь','North Lantern','...eee... ..ehebe.. .ebhbhbe. eBhhehhBe eBBBBBBBe .eeeeeee. ...h.h...'],
+   ['Спутник полярной звезды','Polar Star','.....h..... ..h..e..... ....ebe..h. ..ehhhhe... ...ebbe.... ..e.hee.h.. .....h.....'],
+   ['Кристальный гребень','Crystal Crest','..e...e.. .ehe.ehe. .eBeeeBe. ..ehBhe.. ...ebe... ....e....'],
+   ['Хранитель фьорда','Fjord Keeper','eh.......he ebhe...ehbe .ebhe.ehbe. ..eBBhBBe.. ...eeeee...'],
+   ['Небесный след','Skywake','...ehh..... ..ehBhe.... .ebhhBe.... ebhhbe...h. .eeehe.h... ..ehheh....']
+  ],[
+   ['Аврора','Aurora','6f93b1 536f9d 3e497c aad1db 8ce5c4'],['Жемчуг','Pearl','c1c5d4 959cb7 606987 e8e9f4 f3c9e0'],
+   ['Полярная ночь','Polar Night','706ca0 535281 393656 a9a2d0 96e0d2'],['Ледник','Glacier','91bed7 6a9cbf 486e9d d6e9f1 f0c2a9'],
+   ['Розовый лёд','Ice Rose','b599c1 8f78aa 624f83 e1c4e0 b4e2de'],['Серебряная тень','Silver Shade','8d9ead 69768b 464d63 c1d1dc f1d5a1'],
+   ['Индиго','Indigo','657bb4 4c5e98 34446b a7b8e6 eeb5c4'],['Ледяная пена','Ice Foam','92c5b8 6a9f99 466f7f d4eade e9c2bd'],
+   ['Комета','Comet','b190ad 876b9b 5a4a79 e1b9d6 fbd69e'],['Туман фьорда','Fjord Fog','a2a8b5 7c869c 515a78 d2dbdf adbff0']
+  ]]
+ ];
+ const designs=[];
+ for(const [label,motifs,shades] of atlas){
+   groups.push(label);
+   for(let variant=0;variant<shades.length;variant++){
+     const [ru,en,color]=shades[variant], [fur,middle,dark,highlight,trim]=color.split(' ');
+     for(let motif=0;motif<motifs.length;motif++){
+       const [a,b,art]=motifs[motif];
+       const coat=[fur,middle,dark,highlight,trim,dark,trim].map(v=>'#'+v);
+       list.push([a+' · '+ru,b+' · '+en,variant===0?0:[0,8,12,16,22,30,40,54,72,95][variant],coat.slice(0,6).map(c=>c.slice(1)).join(' ')]);
+       designs.push({coat,art:art.split(' '),variant,motif});
+     }
+   }
+ }
+ const design=i=>designs[i-30];
+ const bounds=groups.map((_,i)=>i<5?[i*6,i*6+6]:[30+(i-5)*60,30+(i-4)*60]);
+ const groupOf=i=>i<30?Math.floor(i/6):5+Math.floor((i-30)/60);
+ function tailor(d,g,p,mosaic,box,part){
+   const m=(x,y,rows)=>mosaic(g,rows,{e:p.C,b:p.S,B:p.B,h:p.W,H:p.H},x,y);
+   const v=d.variant;
+   if(part==='tail'){
+     const tails=[
+      [3,18,['..SSS..','SSSQQQQ','..QQQ..']],
+      [4,19,['S..W','SS.WW','.SS.WW','..S..W']],
+      [6,21,['SS....','..SS..','....SS','...QQQ']],
+      [4,21,['.S.S.','S.S.S','.S.S.']],
+      [4,18,['SSSS','SSQQ','.SQQ','.QQ']],
+      [6,21,['.W..S.','WWWS.S','.W..S.']],
+      [5,22,['S....','SS...','.SS..','..SS.','...SS']],
+      [5,19,['WW...','.WW..','..WW.','...WW','....S']],
+      [8,22,['.S.S.S','S.S.S.','.S.S.S']],
+      [7,21,['..SWW.','.SWWWS','SWWWSS','.SSS..']]
+     ];
+     const [x,y,rows]=tails[v];mosaic(g,rows,p,x,y);return;
+   }
+   // Crests are positioned above the eyes and move with the animated head.
+   const w=Math.max(...d.art.map(s=>s.length));
+   const x=d.motif%3===1?25:d.motif%3===2?33-Math.floor(w/2):32-Math.floor(w/2);
+   m(x,2+(d.motif===3?1:0),d.art);
+   const scarf=[
+    ['HH..HH'],['W.W.W.'],['HHH..H','.HH...'],['H..H..','..H..H'],
+    ['WW.HH.'],['..WW..','.W..W.'],['H.H.HH'],['.W..WW','....W.'],
+    ['HWHWHW'],['HHHHHH','.W..W.']
+   ][v];
+   mosaic(g,scarf,p,27,21);
+   if(v===2||v===6||v===8){box(g,p.H,24,13,2);box(g,p.S,25,14);box(g,p.S,42,13);}
+   if(v===1||v===4||v===9){box(g,p.S,23,15,2);box(g,p.H,42,14,2);}
+ }
+
  const extra=list.slice(6).map(row=>row[3].split(' ').map(v=>'#'+v).concat('#ff8b87'));
- const trail=i=>i<6?['#ff9d15','#ffe974','#ff63a2','#86f2ff']:([extra[i-6][3],extra[i-6][4],extra[i-6][0],'#fff4cc']);
+ const trail=i=>design(i)?[design(i).coat[3],design(i).coat[4],design(i).coat[0],'#fff4cc']:i<6?['#ff9d15','#ffe974','#ff63a2','#86f2ff']:([extra[i-6][3],extra[i-6][4],extra[i-6][0],'#fff4cc']);
  function decorate(id,g,p,mosaic,box,tiny,frame){
    if(id<6)return;
    const c={...p,k:'#181830',m:'#3b365a',s:'#74688f',v:'#b260f0',w:'#fffcf1',o:'#ed8a1c',b:'#2585e0',y:'#ffe756',t:'#6c3735',g:'#68e043',h:'#2e8741',f:'#10b6a3',r:'#ef3651',a:'#70fff3',l:'#aadfff',p:'#fc66a4',j:'#8e358c',d:'#b32d51',e:'#b0743c',z:'#143f82'};
@@ -506,8 +651,9 @@ const Collection=(()=>{
     case 29:stamp(17,0,'k.....k.....k.....k','kyk...kyk..kyk..kyk','koykk.kyykkyykkkyok','.koyykkoyyyoyyyyok.','..koyyyyywwyyyyok..','...krrywwyywyyok...','....kkkoyyyokkk....');stamp(2,10,'y......y...','oyy..y.oy..','royyyoyyoyy','droyoyoyyyy','..rooyoyyww','..drrroyyww','...ddrooyyw');tiny(g,38,10,2,c.y,c.w);break;
    }
  }
- return {list,groups,extra,trail,decorate};
+ return {list,groups,extra,trail,decorate,design,bounds,groupOf,tailor};
 })();
+if(typeof module!=='undefined')module.exports=Collection;
 
 </script>
 <script>
@@ -663,8 +809,11 @@ const Art = (() => {
  coats.push(...Collection.extra);
  const foxes=new Map();
  function fox(skin=0,frame=0){
-   const key=skin*10+frame;if(foxes.has(key))return foxes.get(key);
-   const c=make(46,36),g=c.getContext('2d'),[A,B,C,H,S,D,R]=coats[skin];
+   if(!Number.isInteger(skin)||!coats[skin])skin=0;
+   const key=skin*10+frame;
+   if(foxes.has(key)){const hit=foxes.get(key);foxes.delete(key);foxes.set(key,hit);return hit;}
+   const style=Collection.design(skin);
+   const c=make(46,36),g=c.getContext('2d'),[A,B,C,H,S,D,R]=style?.coat??coats[skin];
    const W='#fffbea',Q='#fedeb2',K='#201a36',E='#38203b',L='#583047',N='#f9776e',T='#e75542';
    const p={A,B,C,H,S,D,R,W,Q,K,E,L,N,T};
    let fly=frame===3||frame===4,low=frame===2,blink=frame===5;
@@ -689,6 +838,7 @@ const Art = (() => {
      '......KKCCCCCCCKK.....',
      '........KKKKKKK.......'
    ],p,1,16);
+   if(style)Collection.tailor(style,g,p,mosaic,pix,'tail');
    g.restore();
    // body and cream chest
    mosaic(g,[
@@ -751,9 +901,9 @@ const Art = (() => {
    pix(g,R,24,17,3);pix(g,R,40,18,2);
    if(skin===5){mosaic(g,['y..y..y','yylylyy','oyyyyyo','oroooro'],palette,28,3)}
    if(skin===3) {pix(g,'#a9faff',29,16,2,1);pix(g,'#a9faff',39,16,2,1)}
-   Collection.decorate(skin,g,p,mosaic,pix,tiny,frame);
+   if(style)Collection.tailor(style,g,p,mosaic,pix,'head');else Collection.decorate(skin,g,p,mosaic,pix,tiny,frame);
    g.restore();
-   foxes.set(key,c);return c;
+   foxes.set(key,c);if(foxes.size>144)foxes.delete(foxes.keys().next().value);return c;
  }
  return {make,pix,poly,mosaic,stamps,outline,tiny,label,fox,mount,ink};
 })();
@@ -1827,6 +1977,8 @@ const FoxLobby=(()=>{
  const idOK=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{12}$/.test(s);
  const is=(v,l,h)=>Number.isFinite(v)&&v>=l&&v<=h;
  const int=(v,l,h)=>Number.isInteger(v)&&is(v,l,h);
+ const wireSkin=i=>i<30?i:([19,2,6,0,1][Math.floor((i-30)/60)]??0);
+ const sharedSkin=(base,extra)=>int(extra,30,329)&&wireSkin(extra)===base?extra:base;
  const clean=s=>typeof s==='string'?s.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,12):'';
  const now=()=>performance.now();
  const zero=()=>[0,0,0,0,430,0,0,0,0,0];
@@ -1849,10 +2001,10 @@ const FoxLobby=(()=>{
    this.me=FoxNet.makeId();
    this.host=!invite;
    this.room=invite||{key:FoxNet.makeId(16),owner:this.me};
-   this.name=clean(name)||'Fox';this.skin=skin;
+   this.name=clean(name)||'Fox';this.skin=int(skin,0,329)?skin:0;
    this.update=change;this.phase='room';this.status='joining';this.seq=0;this.round='';
    this.start=0;this.seed=0;this.gone=false;this.connected=false;this.accepted=false;
-   this.members=[member(this.me,this.name,skin,this.host?0:1,now())];this.own=this.members[0];
+   this.members=[member(this.me,this.name,this.skin,this.host?0:1,now())];this.own=this.members[0];
    this.lastHost=now();this.firstSeen=now();this.lastSent=-1e5;this.winner='';this.rtt=120;
    this.pendingPing=0;this.bestPing=Infinity;this.lastPing=-1e5;
    this.lostAt=this.firstSeen;this.frameSeq=0;
@@ -1878,12 +2030,12 @@ const FoxLobby=(()=>{
    if(this.gone||!this.connected)return;
    const tm=now();this.lastSent=tm;
    if(this.host){
-     const members=this.members.map(p=>[p.id,p.name,p.skin,p.slot,p.m,p.offline,Math.round(Math.min(3000,tm-p.seen))]);
+     const members=this.members.map(p=>[p.id,p.name,wireSkin(p.skin),p.slot,p.m,p.offline,Math.round(Math.min(3000,tm-p.seen)),p.skin>=30?p.skin:null]);
      this.pipe.send({k:'frame',id:this.me,seq:++this.seq,phase:this.phase,round:this.round,
        seed:this.seed,ms:this.round?Math.round(this.elapsed):0,members,winner:this.winner});
    }else{
      if(ping||tm-this.lastPing>4800){this.lastPing=tm;this.pendingPing=Math.round(tm)+1}
-     this.pipe.send({k:'peer',id:this.me,seq:++this.seq,round:this.round,name:this.name,skin:this.skin,m:this.own.m,ping:this.pendingPing});
+     this.pipe.send({k:'peer',id:this.me,seq:++this.seq,round:this.round,name:this.name,skin:wireSkin(this.skin),look:this.skin>=30?this.skin:null,m:this.own.m,ping:this.pendingPing});
      this.pendingPing=0;
    }
   }
@@ -1904,7 +2056,7 @@ const FoxLobby=(()=>{
          this.pipe.send({k:'deny',id:this.me,to:d.id,why:this.phase==='race'?'running':'full'});return;
        }
        const n=[1,2,3].find(n=>!this.members.some(o=>o.slot===n));
-       p=member(d.id,d.name,d.skin,n,tm);this.members.push(p);
+       p=member(d.id,d.name,sharedSkin(d.skin,d.look),n,tm);this.members.push(p);
      }
      if(p.seq>=d.seq)return;
      p.seq=d.seq;p.offline=false;p.seen=tm;
@@ -1931,10 +2083,10 @@ const FoxLobby=(()=>{
    const unique=new Set(),slots=new Set(),members=[];
    for(const row of d.members){
      if(!Array.isArray(row))return;
-     const [id,name,skin,slot,m,off,age]=row;
+     const [id,name,skin,slot,m,off,age,look]=row;
      if(!idOK(id)||!int(slot,0,3)||unique.has(id)||slots.has(slot)||!valid(m)||!int(skin,0,29)||!is(age,0,3000))return;
      unique.add(id);slots.add(slot);
-     members.push({...member(id,name,skin,slot,tm),m,offline:!!off,age:Math.min(500,age+this.rtt/2)});
+     members.push({...member(id,name,id===this.me?this.skin:sharedSkin(skin,look),slot,tm),m,offline:!!off,age:Math.min(500,age+this.rtt/2)});
    }
    this.lastHost=tm;this.frameSeq=d.seq;
    const myself=members.find(p=>p.id===this.me);
@@ -2171,6 +2323,7 @@ function dismiss(){
  prevFocus=null;
 }
 function closeModal(){
+ if(modal==='skins'){leaveWardrobe();return}
  if(modal==='online')dropHash();
  if(modal==='link'){multiplayer(null,true);return}
  if(modal==='room'){if(race?.host&&race.joined.length>1)askLeave();else exitRace();return}
@@ -2214,27 +2367,85 @@ function setBiome(btn){
 function lightFX(btn){
  state.light=journey.light=!journey.light;btn.setAttribute('aria-pressed',String(state.light));save();
 }
+let skinQuery='',skinOwner=false,skinGroup=-1,skinPage=0,skinMode='main',skinRows=[];
+const skinWords={
+ ru:{allSkins:'Все коллекции',searchSkin:'Поиск по имени или коллекции',ownedOnly:'Только открытые',noneSkins:'Ничего не найдено',allPages:'Страница',prevSkin:'Предыдущая страница',nextSkin:'Следующая страница',newSkins:'Новые · 300',oldSkins:'Классика · 30'},
+ en:{allSkins:'All collections',searchSkin:'Search names or collections',ownedOnly:'Unlocked only',noneSkins:'No matching skins',allPages:'Page',prevSkin:'Previous page',nextSkin:'Next page',newSkins:'New · 300',oldSkins:'Original · 30'}
+};
+Object.assign(words.ru,skinWords.ru);Object.assign(words.en,skinWords.en);
+function beginWardrobe(mode,selected){
+ skinMode=mode;skinOwner=false;skinQuery='';chosen=selected;
+ skinGroup=mode==='race'?-1:-2;
+ skinPage=mode==='race'?Math.floor(state.owned.filter(i=>i<selected).length/6):Math.max(0,Math.floor((selected-30)/6));
+ outfits();
+}
 function outfits(){
- const group=Math.floor(chosen/6),labels=Collection.groups.map(x=>x[state.lang==='ru'?0:1]);
- let pages='<div class="series" role="group" aria-label="'+t('collection')+'">';
- for(let j=0;j<5;j++)pages+='<button class="seriesBtn" data-act="setPage" data-page="'+j+'" aria-pressed="'+(group===j)+'" aria-label="'+labels[j]+'"><canvas width="46" height="36"></canvas></button>';
- pages+='</div>';
- let rack='<div class="rack">';
- for(let i=group*6;i<group*6+6;i++){
-   let owns=state.owned.includes(i);
-   rack+='<button class="rim option" data-act="option" data-choice="'+i+'" aria-label="'+t('names')[i]+'" aria-pressed="'+(i===chosen)+'"><canvas width="46" height="36"></canvas><span>'+
-   (owns?(state.skin===i?icon('check'):!prices[i]?t('free'):t('owned')):icon('star')+prices[i])+'</span></button>';
+ const labels=Collection.groups.map(x=>x[state.lang==='ru'?0:1]);
+ const choices=[[-2,t('newSkins')],[-3,t('oldSkins')],[-1,t('allSkins')],...labels.map((name,id)=>[id,name])];
+ const select=choices.map(([id,name])=>'<option value="'+id+'"'+(id===skinGroup?' selected':'')+'>'+name+'</option>').join('');
+ show('skins',t('skins'),'<div class="statsLine"><span>'+state.owned.length+' / '+prices.length+'</span>'+value('star',state.stars)+'</div>'+
+    '<div class="skinTools"><select id="skinGroup" aria-label="'+t('collection')+'">'+select+'</select>'+
+    '<input type="search" spellcheck="false" maxlength="72" autocomplete="off" id="skinSearch" aria-label="'+t('searchSkin')+'" placeholder="'+t('searchSkin')+'"></div>'+
+    (skinMode==='main'?'<label class="skinOwned"><input type="checkbox" id="skinOwned"> '+t('ownedOnly')+'</label>':'')+
+    '<div id="skinList"></div><div class="skinPages"><button class="rim secondary" data-act="skinPrev" aria-label="'+t('prevSkin')+'">‹</button>'+
+    '<span id="skinPage" role="status"></span><button class="rim secondary" data-act="skinNext" aria-label="'+t('nextSkin')+'">›</button></div><div id="skinDetail"></div>');
+ $('skinGroup').addEventListener('change',e=>{skinGroup=Number(e.target.value);skinPage=0;renderSkins()});
+ $('skinSearch').addEventListener('input',e=>{
+   skinQuery=e.target.value;skinPage=0;renderSkins();
+ });
+ $('skinOwned')?.addEventListener('change',e=>{skinOwner=e.target.checked;skinPage=0;renderSkins()});
+ renderSkins();
+}
+const normalizeSkin=s=>s.toLowerCase().replace(/ё/g,'е').normalize('NFC').trim();
+function renderSkins(step=0,keepFocus=false){
+ const terms=normalizeSkin(skinQuery).split(/\s+/).filter(Boolean);
+ const [start,end]=skinGroup===-2?[30,prices.length]:skinGroup===-3?[0,30]:skinGroup<0?[0,prices.length]:Collection.bounds[skinGroup];
+ skinRows=[];
+ for(let i=start;i<end;i++){
+   if((skinOwner||skinMode==='race')&&!state.owned.includes(i))continue;
+   const row=Collection.list[i],group=Collection.groups[Collection.groupOf(i)];
+   if(terms.length&&!terms.every(term=>normalizeSkin(row[0]+' '+row[1]+' '+group.join(' ')).includes(term)))continue;
+   skinRows.push(i);
  }
- rack+='</div>';
+ const pages=Math.max(1,Math.ceil(skinRows.length/6));
+ skinPage=Math.max(0,Math.min(pages-1,skinPage+step));
+ const visible=skinRows.slice(skinPage*6,skinPage*6+6);
+ if(!visible.includes(chosen))chosen=visible[0]??-1;
+ const equipped=skinMode==='race'?roomSkin:state.skin;
+ $('skinList').innerHTML=visible.length?'<div class="rack">'+visible.map(i=>{
+   const own=state.owned.includes(i),name=t('names')[i];
+   return '<button class="rim option skinCard" type="button" data-act="option" data-choice="'+i+'" aria-pressed="'+(i===chosen)+'" aria-label="'+name+'" title="'+name+'">'+
+   '<canvas width="46" height="36" aria-hidden="true"></canvas><span class="skinName">'+name.split(' · ')[0]+'</span><span>'+
+   (i===equipped?icon('check'):!prices[i]?t('free'):own?t('owned'):icon('star')+prices[i])+'</span></button>';
+ }).join('')+'</div>':'<p class="skinEmpty">'+t('noneSkins')+'</p>';
+ $('skinList').querySelectorAll('canvas').forEach((pic,i)=>pic.getContext('2d').drawImage(Art.fox(visible[i]),0,0));
+ Art.mount($('skinList'));
+ $('skinPage').textContent=skinRows.length?t('allPages')+' '+(skinPage+1)+' / '+pages+' · '+skinRows.length:'0';
+ const prev=$('contents').querySelector('[data-act=skinPrev]'),next=$('contents').querySelector('[data-act=skinNext]');
+ prev.disabled=skinPage===0;next.disabled=skinPage>=pages-1;
+ if(keepFocus){const target=step<0?(prev.disabled?next:prev):(next.disabled?prev:next);target.focus({preventScroll:true});}
+ skinDetail();
+}
+function skinDetail(){
+ const detail=$('skinDetail');detail.replaceChildren();
+ if(chosen<0)return;
  const mine=state.owned.includes(chosen),current=state.skin===chosen,cost=prices[chosen],enough=state.stars>=cost;
- const label=current?t('done'):mine?t('wear'):enough?t('get')+' '+cost:t('left')+' '+(cost-state.stars);
- const buttons=action(current?'ok':'wear',label,current||mine?'check':enough?'star':'lock','primary',mine||enough?'':'disabled');
- show('skins',t('skins'),'<div class="statsLine"><span>'+labels[group]+' '+(group+1)+'/5</span>'+value('star',state.stars)+'</div>'+pages+rack+
-    '<div class="chosenRow"><strong>'+t('names')[chosen]+'</strong><span>'+state.owned.length+' / '+prices.length+'</span></div>'+buttons);
- document.querySelectorAll('.option>canvas').forEach((pic,i)=>pic.getContext('2d').drawImage(Art.fox(group*6+i),0,0));
- document.querySelectorAll('.series canvas').forEach((pic,i)=>pic.getContext('2d').drawImage(Art.fox([0,11,12,18,28][i]),0,0));
+ const inRace=skinMode==='race',label=inRace||mine?t('wear'):enough?t('get')+' '+cost:t('left')+' '+(cost-state.stars);
+ const mainLabel=!inRace&&current?t('done'):label;
+ detail.innerHTML='<div class="chosenRow"><strong>'+t('names')[chosen]+'</strong><small>'+Collection.groups[Collection.groupOf(chosen)][state.lang==='ru'?0:1]+'</small></div>'+
+     action(!inRace&&current?'ok':'wear',mainLabel,mine?'check':enough?'star':'lock','primary',mine||enough?'':'disabled');
+ Art.mount(detail);
+}
+function leaveWardrobe(){
+ if(skinMode==='race'){multiplayer(invited,true);$('myFox').focus({preventScroll:true});return}
+ dismiss();
 }
 function unlock(){
+ if(chosen<0)return;
+ if(skinMode==='race'){
+   if(state.owned.includes(chosen)){roomSkin=chosen;leaveWardrobe()}
+   return;
+ }
  if(!state.owned.includes(chosen)){
    if(state.stars<prices[chosen])return;
    state.stars-=prices[chosen];state.owned.push(chosen);
@@ -2440,7 +2651,7 @@ for(const name of ['pointercancel','lostpointercapture'])field.addEventListener(
 field.oncontextmenu=e=>e.preventDefault();
 window.addEventListener('keydown',e=>{
  if(e.code==='Tab'&&modal){
-   const list=Array.from($('panel').querySelectorAll('button:not(:disabled):not([hidden]),input,a[href]'));
+   const list=Array.from($('panel').querySelectorAll('button:not(:disabled):not([hidden]),input,select,a[href]'));
    const n=list.indexOf(document.activeElement);
    if(n===-1||e.shiftKey&&n===0||!e.shiftKey&&n===list.length-1){
      e.preventDefault();list[e.shiftKey?list.length-1:0]?.focus();
@@ -2450,6 +2661,7 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
    e.preventDefault();if(modal)closeModal();else if(run)pause();return;
  }
+ if(e.target.tagName==='SELECT')return;
  if(e.target.tagName==='INPUT'){
    if(e.code==='Enter'){
      if(modal==='enter')submitCode();else if(modal==='link')parseLink();else if(modal==='online')connectGame();
@@ -2545,7 +2757,7 @@ function parseLink(){
  if(invite)multiplayer(invite,true);else toast(t('badLink'));
 }
 function newFox(){
- roomSkin=state.owned[(state.owned.indexOf(roomSkin)+1)%state.owned.length];playerIcon($('myFox'),roomSkin);$('nick').placeholder=t('names')[roomSkin];
+ storedName=FoxLobby.clean($('nick').value);beginWardrobe('race',roomSkin);
 }
 function connectGame(){
  if(race)return;
@@ -2693,11 +2905,12 @@ words.ru.sec='сек';words.en.sec='sec';
 const actions={
  biomes:worlds,setBiome,lightFX,
  online:()=>multiplayer(),joinLink,parseLink,connectGame,newFox,copyRoom,nativeRoom,launch:()=>race?.launch(),exitRace,stay,backRoom:roomPanel,
- play:()=>start(),info:help,wardrobe:()=>{chosen=state.skin;outfits()},today:dailyMenu,pause,full:fullscreen,
+ play:()=>start(),info:help,wardrobe:()=>beginWardrobe('main',state.skin),today:dailyMenu,pause,full:fullscreen,
  sound:()=>{state.sound=!state.sound;save();musicOn();updateIcons();if(state.sound)tune([440,660],.07)},
  close:closeModal,ok:dismiss,lang:()=>{state.lang=state.lang==='ru'?'en':'ru';save();refreshLanguage();help()},
- setPage:btn=>{chosen=Number(btn.dataset.page)*6;outfits();if(btn.matches(':focus-visible'))document.querySelectorAll('.seriesBtn')[Math.floor(chosen/6)]?.focus({preventScroll:true})},
- option:btn=>{const key=btn.matches(':focus-visible');chosen=Number(btn.dataset.choice);outfits();if(key)document.querySelectorAll('.option')[chosen%6]?.focus({preventScroll:true})},
+ skinPrev:btn=>renderSkins(-1,btn.matches(':focus-visible')),
+ skinNext:btn=>renderSkins(1,btn.matches(':focus-visible')),
+ option:btn=>{chosen=Number(btn.dataset.choice);for(const card of $('skinList').querySelectorAll('.skinCard'))card.setAttribute('aria-pressed',String(card===btn));skinDetail()},
  wear:unlock,startDaily:()=>start('daily',Leap.daySeed(Leap.dayStamp())),enter:enterCode,submit:submitCode,
  accept:()=>{dropHash();start('duel',duel.seed,duel.goal)},resume:dismiss,home,retry,share,copy,story
 };

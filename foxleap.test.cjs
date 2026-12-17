@@ -291,3 +291,37 @@ test('Weather builds and clears at rest with no sudden steps or physics changes'
  }
  assert.equal(JSON.stringify(g),before);
 });
+
+test('The wardrobe adds 300 stable bilingual cosmetic IDs, 60 per biome',()=>{
+ const C=gameModule('Collection'),orig=C.list.slice(0,30),added=C.list.slice(30);
+ assert.equal(C.groups.length,10);
+ assert.equal(added.length,300);
+ assert.equal(C.list.filter(row=>row[2]===0).length,35);
+ assert.equal(orig[0][1],'Ember');assert.equal(orig[29][1],'Phoenix');
+ for(const column of [0,1])assert.equal(new Set(C.list.map(row=>row[column])).size,330);
+ const identities=new Set();
+ for(let i=30;i<330;i++){
+  const d=C.design(i),[start,end]=C.bounds[C.groupOf(i)];
+  assert.ok(start<=i&&i<end);assert.equal(end-start,60);
+  assert.ok(d.art.every(row=>/^[.ebBhH]+$/.test(row)));
+  assert.ok(d.coat.every(color=>/^#[\da-f]{6}$/.test(color)));assert.equal(d.coat.length,7);
+  assert.equal(C.trail(i).length,4);
+  identities.add(JSON.stringify([d.art,d.coat,d.variant]));
+ }
+ assert.equal(identities.size,300);
+});
+
+test('New race skins round-trip while wire fallback remains a valid classic skin',async t=>{
+ const join=hub(t),host=join(null,'Host',329),guest=join(host.room,'Guest',68);await flush();
+ assert.deepEqual(host.members.map(p=>p.skin),[329,68]);
+ assert.deepEqual(guest.members.map(p=>p.skin),[329,68]);
+ let sent;const original=host.pipe.send;host.pipe.send=function(msg){sent=msg;return original.call(this,msg)};
+ host.send();
+ assert.deepEqual(sent.members.map(row=>[row[2],row[7]]),[[1,329],[19,68]]);
+ guest.receive({...sent,seq:sent.seq+2,members:sent.members.map(row=>row.slice(0,7))});
+ assert.deepEqual(guest.members.map(p=>p.skin),[1,68]);
+ guest.receive({...sent,seq:sent.seq+3,members:sent.members.map(row=>[...row.slice(0,7),100000])});
+ assert.deepEqual(guest.members.map(p=>p.skin),[1,68]);
+ guest.receive({...sent,seq:sent.seq+4,members:sent.members.map(row=>[...row.slice(0,7),68])});
+ assert.deepEqual(guest.members.map(p=>p.skin),[1,68]);
+});
