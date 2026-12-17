@@ -208,3 +208,86 @@ test('A different room, a wrong round, a malformed snapshot and a stale frame ha
  msg.m[0]=12;h.receive({...msg,round:'old'});h.receive({...msg,seq:604});h.receive({...msg,seq:606,m:[12]});
  assert.equal(h.phase,'race');assert.equal(h.members[1].m[0],0);
 });
+const C=gameModule('Climate');
+const approx=(a,b,tolerance=1e-7)=>assert.ok(Math.abs(a-b)<tolerance,a+' != '+b);
+test('All five packed backgrounds are complete WebP images and use matching terrain palettes',()=>{
+ const images=Array.from(html.matchAll(/src="data:image\/webp;base64,([^"]+)"/g),m=>Buffer.from(m[1],'base64'));
+ assert.equal(images.length,5);assert.equal(C.biomes.length,5);
+ for(const [i,img] of images.entries()){
+  assert.equal(img.toString('ascii',0,4),'RIFF');assert.equal(img.toString('ascii',8,12),'WEBP');
+  assert.equal(img.readUInt32LE(4)+8,img.length);
+  const region=C.biomes[i];assert.equal(region.turf.length,8);assert.equal(region.stone.length,9);
+  assert.ok(region.ru[0]&&region.en[0]);assert.ok(img.length>50000);
+ }
+});
+test('Solo play cycles every 3 islands, all racers and daily challengers get the same order',()=>{
+ for(let seed=1;seed<=27;seed++){
+  const race=new Game(seed,'race',12),one=new C.Journey(1),two=new C.Journey(3);
+  const visited=new Set();
+  for(let n=0;n<13;n++){
+   race.n=n;one.step(0,race);two.step(0,race);assert.equal(one.goal,two.goal);
+   if(n<12)visited.add(one.goal);
+   assert.equal(C.route(1,'free',n),(1+Math.floor(n/3))%5);
+   assert.equal(C.route(3,'daily',n),C.route(3,'duel',n));
+  }
+  assert.equal(visited.size,5);assert.equal(one.goal,C.route(seed%5,'race',11,12));
+ }
+});
+test('A manual choice holds until launch. The menu resumes cycling after a run',()=>{
+ const j=new C.Journey(0);
+ for(let n=0;n<73;n++)j.step(.25,null);
+ assert.equal(j.active,1);j.choose(4);
+ for(let n=0;n<120;n++)j.step(.25,null);
+ assert.equal(j.active,4);
+ const g=new Game(123);j.step(.02,g);assert.equal(j.base,4);
+ g.n=3;for(let n=0;n<35;n++)j.step(.1,g);
+ assert.equal(j.active,0);
+ for(let n=0;n<90;n++)j.step(.2,null);
+ assert.equal(j.active,1);
+ j.reduced=true;
+ for(let n=0;n<120;n++)j.step(.2,null);
+ assert.equal(j.active,1);j.choose(2);
+ for(let n=0;n<30;n++)j.step(.1,null);
+ assert.equal(j.active,2);
+});
+test('Interrupted fades remain continuous, preserve opacity and settle at different refresh rates',()=>{
+ for(let fps of [24,30,60,90,120,144]){
+  const j=new C.Journey(4);j.choose(0);
+  let init;
+  for(let n=0;n<fps*4;n++){
+   const before=j.weights.slice();
+   if(n===Math.floor(fps*.7)){j.choose(3);assert.deepEqual(j.weights,before)}
+   if(n===Math.floor(fps*1.2)){j.choose(2);assert.deepEqual(j.weights,before)}
+   j.step(1/fps,null);
+   approx(j.weights.reduce((a,b)=>a+b,0),1);
+   const opacities=C.layers(j.weights);
+   let left=1;for(let k=4;k>=0;k--){
+    assert.ok(opacities[k]>=0&&opacities[k]<=1);
+    approx(left*opacities[k],j.weights[k]);left*=1-opacities[k];
+    assert.ok(Math.abs(j.weights[k]-before[k])<1/fps);
+   }
+   approx(left,0);
+   if(n===0)init=j.weights[0];
+  }
+  assert.ok(init<2/(fps*fps));assert.deepEqual(j.weights,[0,0,1,0,0]);
+ }
+});
+test('Weather builds and clears at rest with no sudden steps or physics changes',()=>{
+ const g=new Game(812),before=JSON.stringify(g);
+ for(let i=0;i<5;i++){
+  const j=new C.Journey(i),seen=new Set();let previous;
+  for(let f=0;f<=1200;f++){
+   j.step(1/60,g);
+   const weather=C.weather(j.weights,j.time);
+   for(let [k,v] of Object.entries(weather)){
+    if(k==='drift')continue;
+    assert.ok(Number.isFinite(v)&&v>=0&&v<=1.0001);
+    if(v>.28)seen.add(k);
+    if(previous)assert.ok(Math.abs(v-previous[k])<.04);
+   }
+   previous=weather;
+  }
+  assert.ok(seen.has(['rainbow','petals','rain','leaves','snow'][i]));
+ }
+ assert.equal(JSON.stringify(g),before);
+});
